@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <title>Past Simple – Szókártya generátor</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f3f4f6;
+    }
+
+    h1, h2 {
+      text-align: center;
+      margin-top: 0;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: #ffffff;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.07);
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+    }
+
+    .flex {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .flex > div {
+      flex: 1 1 250px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      margin: 6px 4px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      transition: transform 0.05s ease, box-shadow 0.05s ease;
+    }
+
+    button.secondary {
+      background: #6b7280;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 0 2px rgba(0,0,0,0.2);
+    }
+
+    .cards-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 15px;
+    }
+
+    .card {
+      min-width: 160px;
+      min-height: 70px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .card.person {
+      border-top: 6px solid #ef4444;
+    }
+
+    .card.verb {
+      border-top: 6px solid #10b981;
+    }
+
+    .card.time {
+      border-top: 6px solid #f59e0b;
+    }
+
+    .sentence-box {
+      margin-top: 18px;
+      padding: 10px 12px;
+      background: #e5e7eb;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 16px;
+      font-style: italic;
+    }
+
+    small {
+      color: #6b7280;
+      display: block;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Past simple – random szókártyák</h1>
+    <p style="text-align:center;">
+      A program három csoportból (személy – ige – időhatározó) készít véletlen
+      kombinációkat. Az alábbi listák szabadon szerkeszthetők.
+    </p>
+
+    <!-- LISTÁK SZERKESZTÉSE -->
+    <div class="panel">
+      <h2>1. Kártyák szerkesztése</h2>
+      <p>
+        Írj egy-egy elemet soronként! A lenti mezőkben már benne vannak
+        a feladatlapon szereplő példák.
+      </p>
+      <div class="flex">
+        <div>
+          <label for="peopleInput">Személyek</label>
+          <textarea id="peopleInput"></textarea>
+        </div>
+        <div>
+          <label for="verbsInput">Igék</label>
+          <textarea id="verbsInput"></textarea>
+        </div>
+        <div>
+          <label for="timesInput">Időhatározók</label>
+          <textarea id="timesInput"></textarea>
+        </div>
+      </div>
+      <button id="updateListsBtn">Listák frissítése</button>
+      <small>Ha módosítottad a listákat, kattints a „Listák frissítése” gombra.</small>
+    </div>
+
+    <!-- GYAKORLÁS -->
+    <div class="panel">
+      <h2>2. Kártyák generálása</h2>
+      <p>
+        Kattints az „Új kombináció” gombra, és a program véletlenszerűen
+        összepárosítja a személyt, igét és időpontot.
+      </p>
+      <button id="newComboBtn">Új kombináció</button>
+      <button id="shufflePersonBtn" class="secondary">Csak a személyt keverd</button>
+      <button id="shuffleVerbBtn" class="secondary">Csak az igét keverd</button>
+      <button id="shuffleTimeBtn" class="secondary">Csak az időpontot keverd</button>
+
+      <div class="cards-wrapper">
+        <div class="card person" id="card-person">–</div>
+        <div class="card verb" id="card-verb">–</div>
+        <div class="card time" id="card-time">–</div>
+      </div>
+
+      <div class="sentence-box" id="sentenceBox">
+        Itt fog megjelenni a mondat: <strong>személy + ige + időpont</strong>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Alapértelmezett listák – a feladatlap szavai
+    const defaultPeople = [
+      "My friend",
+      "Tom's grandma",
+      "Sylvia's aunt",
+      "Matt",
+      "Simon's mum",
+      "Gemma",
+      "Bill",
+      "Jo's cousin",
+      "Mrs Smith",
+      "Carl's brother",
+      "Sandy's sister",
+      "Molly",
+      "Jake's brother",
+      "My cousin",
+      "Ted's uncle",
+      "Kara",
+      "Josh",
+      "Mr Jones",
+      "Lucy Brown",
+      "Lily's dad"
+    ];
+
+    const defaultVerbs = [
+      "is",
+      "move",
+      "get married",
+      "want",
+      "go",
+      "find",
+      "take",
+      "arrest",
+      "leave school",
+      "start",
+      "moved",
+      "arrive",
+      "play",
+      "come",
+      "work",
+      "eat",
+      "meet",
+      "become",
+      "disappear",
+      "phone"
+    ];
+
+    const defaultTimes = [
+      "yesterday",
+      "last night",
+      "two years ago",
+      "a month ago",
+      "last Saturday",
+      "a week ago",
+      "a year ago",
+      "in 2010",
+      "in 2009",
+      "two weeks ago",
+      "in 1987",
+      "last June",
+      "six months ago",
+      "three days ago",
+      "last summer",
+      "yesterday afternoon",
+      "five days ago",
+      "last January",
+      "last Sunday",
+      "in 1999"
+    ];
+
+    let people = [];
+    let verbs = [];
+    let times = [];
+
+    // Szövegmezők feltöltése az alapértelmezett listákkal
+    function fillTextareasWithDefaults() {
+      document.getElementById("peopleInput").value = defaultPeople.join("\n");
+      document.getElementById("verbsInput").value = defaultVerbs.join("\n");
+      document.getElementById("timesInput").value = defaultTimes.join("\n");
+    }
+
+    // A textarea-k tartalmából frissítjük az aktuális listákat
+    function updateListsFromInputs() {
+      const peopleInput = document
+        .getElementById("peopleInput")
+        .value.split(/\n+/)
+        .map(x => x.trim())
+        .filter(Boolean);
+
+      const verbsInput = document
+        .getElementById("verbsInput")
+        .value.split(/\n+/)
+        .map(x => x.trim())
+        .filter(Boolean);
+
+      const timesInput = document
+        .getElementById("timesInput")
+        .value.split(/\n+/)
+        .map(x => x.trim())
+        .filter(Boolean);
+
+      people = peopleInput;
+      verbs = verbsInput;
+      times = timesInput;
+
+      if (!people.length || !verbs.length || !times.length) {
+        alert(
+          "Figyelem: legalább egy elemnek kell lennie mindhárom listában (személy, ige, időpont)."
+        );
+      }
+    }
+
+    function getRandomItem(arr) {
+      if (!arr.length) return "–";
+      const index = Math.floor(Math.random() * arr.length);
+      return arr[index];
+    }
+
+    function refreshSentenceBox() {
+      const person = document.getElementById("card-person").textContent;
+      const verb = document.getElementById("card-verb").textContent;
+      const time = document.getElementById("card-time").textContent;
+
+      if (person === "–" || verb === "–" || time === "–") {
+        document.getElementById("sentenceBox").textContent =
+          "Itt fog megjelenni a mondat: személy + ige + időpont.";
+      } else {
+        document.getElementById("sentenceBox").textContent =
+          person + " " + verb + " " + time + ".";
+      }
+    }
+
+    function shuffleAll() {
+      document.getElementById("card-person").textContent = getRandomItem(people);
+      document.getElementById("card-verb").textContent = getRandomItem(verbs);
+      document.getElementById("card-time").textContent = getRandomItem(times);
+      refreshSentenceBox();
+    }
+
+    function shufflePerson() {
+      document.getElementById("card-person").textContent = getRandomItem(people);
+      refreshSentenceBox();
+    }
+
+    function shuffleVerb() {
+      document.getElementById("card-verb").textContent = getRandomItem(verbs);
+      refreshSentenceBox();
+    }
+
+    function shuffleTime() {
+      document.getElementById("card-time").textContent = getRandomItem(times);
+      refreshSentenceBox();
+    }
+
+    // Eseménykezelők
+    document.getElementById("updateListsBtn").addEventListener("click", () => {
+      updateListsFromInputs();
+      shuffleAll();
+    });
+
+    document.getElementById("newComboBtn").addEventListener("click", shuffleAll);
+    document
+      .getElementById("shufflePersonBtn")
+      .addEventListener("click", shufflePerson);
+    document
+      .getElementById("shuffleVerbBtn")
+      .addEventListener("click", shuffleVerb);
+    document
+      .getElementById("shuffleTimeBtn")
+      .addEventListener("click", shuffleTime);
+
+    // Inicializálás
+    fillTextareasWithDefaults();
+    updateListsFromInputs();
+    shuffleAll();
+  </script>
+</body>
+</html>
